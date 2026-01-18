@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-Bank | Ultimate Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff0022;
+            --bg: #000;
+            --glass: rgba(25, 25, 25, 0.8);
+            --border: rgba(255, 255, 255, 0.1);
+            --glow: 0 0 20px rgba(255, 0, 34, 0.4);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; height: 100vh; background: #000; font-family: 'Inter', sans-serif; color: white; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+
+        .wallpaper { position: fixed; inset: 0; z-index: -2; background: radial-gradient(circle at top, #2b0000 0%, #000 100%); }
+        .stripes { position: fixed; inset: -50%; width: 200%; height: 200%; background: repeating-linear-gradient(45deg, transparent, transparent 40px, var(--primary) 40px, var(--primary) 41px); opacity: 0.03; animation: move 30s linear infinite; z-index: -1; }
+        @keyframes move { from { transform: translate(0,0); } to { transform: translate(40px, 40px); } }
+
+        .iphone {
+            width: 390px; height: 844px;
+            background: var(--glass);
+            backdrop-filter: blur(50px); -webkit-backdrop-filter: blur(50px);
+            border-radius: 50px; border: 1px solid var(--border);
+            position: relative; overflow: hidden; display: flex; flex-direction: column;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+        }
+        .island { width: 120px; height: 35px; background: #000; border-radius: 20px; margin: 15px auto; z-index: 100; }
+
+        #login-screen {
+            position: absolute; inset: 0; z-index: 1000; background: #000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s;
+        }
+        .login-header { text-align: center; margin-bottom: 50px; }
+        .login-header h1 { font-size: 32px; font-weight: 800; letter-spacing: 2px; margin: 10px 0; }
+        .login-header p { color: #555; font-size: 12px; letter-spacing: 4px; }
+
+        .dots { display: flex; gap: 20px; margin-bottom: 60px; }
+        .dot { width: 15px; height: 15px; border: 2px solid #333; border-radius: 50%; transition: 0.3s; }
+        .dot.active { background: var(--primary); border-color: var(--primary); box-shadow: var(--glow); }
+
+        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+        .key {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: white; font-size: 30px; font-weight: 400;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.2s;
+        }
+        .key:active { background: var(--primary); color: #000; transform: scale(0.9); }
+        .key.special { background: transparent; border: none; font-size: 14px; color: #555; }
+
+        #main-app { display: none; flex-direction: column; height: 100%; padding: 20px; padding-top: 40px; opacity: 0; transition: 1s; }
+        .tab { display: none; flex-direction: column; animation: fadeIn 0.5s ease; padding-bottom: 100px; overflow-y: auto; }
+        .tab.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 24px; padding: 20px; margin-bottom: 15px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .label { font-size: 10px; color: #666; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        .val { font-size: 22px; font-weight: 600; margin-top: 5px; }
+
+        .balance-hero { text-align: center; padding: 30px 0; }
+        .balance-hero h2 { font-size: 48px; margin: 10px 0; font-weight: 800; text-shadow: var(--glow); }
+
+        .btn { background: var(--primary); color: #000; border: none; padding: 20px; border-radius: 20px; font-weight: 800; font-size: 16px; width: 100%; cursor: pointer; box-shadow: var(--glow); margin-bottom: 20px; }
+
+        .nav { position: absolute; bottom: 0; left: 0; right: 0; height: 90px; background: rgba(0,0,0,0.8); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; padding-bottom: 20px; }
+        .nav-item { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; color: #444; transition: 0.3s; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item svg { width: 24px; height: 24px; fill: currentColor; }
+        .nav-item span { font-size: 9px; font-weight: 700; text-transform: uppercase; }
+
+        .lang-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 15px; }
+        .lang-btn { background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: white; padding: 12px; border-radius: 12px; cursor: pointer; font-size: 14px; text-align: left; }
+
+        .modal { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.95); z-index: 2000; padding: 40px 25px; }
+    </style>
+</head>
+<body>
+
+    <div class="wallpaper"></div>
+    <div class="stripes"></div>
+
+    <div class="iphone">
+        <div class="island"></div>
+
+        <div id="login-screen">
+            <div class="login-header">
+                <p id="l-protected">PROTECTED SYSTEM</p>
+                <h1>MAKSIM</h1>
+            </div>
+            <div class="dots" id="pin-dots">
+                <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            </div>
+            <div class="keypad">
+                <div class="key" onclick="press('1')">1</div>
+                <div class="key" onclick="press('2')">2</div>
+                <div class="key" onclick="press('3')">3</div>
+                <div class="key" onclick="press('4')">4</div>
+                <div class="key" onclick="press('5')">5</div>
+                <div class="key" onclick="press('6')">6</div>
+                <div class="key" onclick="press('7')">7</div>
+                <div class="key" onclick="press('8')">8</div>
+                <div class="key" onclick="press('9')">9</div>
+                <div class="key special"></div>
+                <div class="key" onclick="press('0')">0</div>
+                <div class="key special" onclick="clr()">DEL</div>
+            </div>
+        </div>
+
+        <div id="main-app">
+            
+            <div id="home" class="tab active">
+                <div class="balance-hero">
+                    <span class="label" id="l-pool">Total Profit Pool</span>
+                    <h2 id="balance-val">$0.00</h2>
+                </div>
+                <button class="btn" id="l-withdraw" onclick="showModal()">WITHDRAW FUNDS</button>
+                <div class="grid">
+                    <div class="card">
+                        <span class="label" id="l-status">Status</span>
+                        <div class="val" style="color: #00ff88;">ONLINE</div>
+                    </div>
+                    <div class="card">
+                        <span class="label">Ping</span>
+                        <div class="val">18ms</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="label" id="l-traffic">Live Traffic (Last 3)</span>
+                    <div style="margin-top:15px; font-size:12px; font-family:monospace; line-height:1.8;">
+                        <span style="color:#555">#8821</span> -> <span style="color:var(--primary)">$210.00</span><br>
+                        <span style="color:#555">#1044</span> -> <span style="color:var(--primary)">$1,105.00</span><br>
+                        <span style="color:#555">#3920</span> -> <span style="color:var(--primary)">$45.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="account" class="tab">
+                <h2 style="margin-bottom:20px;" id="l-prof-title">Profile Info</h2>
+                <div class="card">
+                    <span class="label">Admin ID</span>
+                    <div class="val" style="font-size:16px;">8/989887-55-11</div>
+                </div>
+                <div class="card">
+                    <span class="label" id="l-pass">Password</span>
+                    <div class="val" style="font-size:16px;">••••••••••••</div>
+                </div>
+            </div>
+
+            <div id="settings" class="tab">
+                <h2 style="margin-bottom:20px;" id="l-system-ui">System UI</h2>
+                
+                <span class="label" id="l-lang-select">Language</span>
+                <div class="lang-grid">
+                    <button class="lang-btn" onclick="setLang('ru')">🇷🇺 Русский</button>
+                    <button class="lang-btn" onclick="setLang('ar')">🇦🇪 عربي (Arabic)</button>
+                    <button class="lang-btn" onclick="setLang('ee')">🇪🇪 Eesti (Estonian)</button>
+                </div>
+
+                <span class="label" style="display:block; margin-top:20px;" id="l-accent">Accent Colors</span>
+                <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:10px; margin-top:15px;">
+                    <div onclick="setTheme('#ff0022')" style="height:40px; border-radius:10px; background:#ff0022; cursor:pointer;"></div>
+                    <div onclick="setTheme('#00ff88')" style="height:40px; border-radius:10px; background:#00ff88; cursor:pointer;"></div>
+                    <div onclick="setTheme('#0088ff')" style="height:40px; border-radius:10px; background:#0088ff; cursor:pointer;"></div>
+                    <div onclick="setTheme('#ffbb00')" style="height:40px; border-radius:10px; background:#ffbb00; cursor:pointer;"></div>
+                    <div onclick="setTheme('#ff00ff')" style="height:40px; border-radius:10px; background:#ff00ff; cursor:pointer;"></div>
+                </div>
+            </div>
+
+            <div class="nav">
+                <button class="nav-item" onclick="switchTab('account', this)">
+                    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    <span id="n-info">ID Info</span>
+                </button>
+                <button class="nav-item active" onclick="switchTab('home', this)">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                    <span id="n-main">Main</span>
+                </button>
+                <button class="nav-item" onclick="switchTab('settings', this)">
+                    <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58z"/></svg>
+                    <span id="n-settings">Settings</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="modal" class="modal">
+            <h2 id="m-title">Withdrawal</h2>
+            <div class="card" style="border-color:var(--primary);">
+                <span class="label" id="m-fee">Tax (10% Network Fee)</span>
+                <div id="tax-amount" style="font-size:30px; font-weight:800; color:var(--primary); margin-top:10px;">$0.00</div>
+            </div>
+            <label class="label" style="display:block; margin-top:25px;" id="m-wallet">Enter Destination Wallet (TRC20)</label>
+            <input type="text" placeholder="Txxxxxxxxxxxxxxxxxxxxxxxxx" style="width:100%; background:#111; border:1px solid var(--border); padding:18px; border-radius:15px; color:white; margin:10px 0; outline:none;">
+            <button class="btn" style="margin-top:20px;" id="m-confirm" onclick="hideModal()">CONFIRM PAYOUT</button>
+            <button onclick="hideModal()" style="background:none; border:none; color:#444; width:100%; cursor:pointer;" id="m-cancel">Cancel</button>
+        </div>
+
+    </div>
+
+    <script>
+        let pin = "";
+        let balance = 0;
+
+        const translations = {
+            ru: {
+                protected: "ЗАЩИЩЕННАЯ СИСТЕМА", pool: "Общий пул прибыли", withdraw: "ВЫВЕСТИ СРЕДСТВА", status: "Статус", traffic: "Трафик (последние 3)",
+                profTitle: "Профиль", pass: "Пароль", systemUi: "Интерфейс", lang: "Язык", accent: "Акцент", nInfo: "Инфо", nMain: "Главная", nSet: "Настройки",
+                mTitle: "Вывод", mFee: "Налог (10% комиссия сети)", mWallet: "Введите кошелек (TRC20)", mConfirm: "ПОДТВЕРДИТЬ", mCancel: "Отмена"
+            },
+            ar: {
+                protected: "نظام محمي", pool: "إجمالي أرباح التجمع", withdraw: "سحب الأموال", status: "الحالة", traffic: "حركة المرور (آخر 3)",
+                profTitle: "معلومات الملف الشخصي", pass: "كلمة المرور", systemUi: "واجهة النظام", lang: "لغة", accent: "ألوان مخصصة", nInfo: "معلومات", nMain: "رئيسي", nSet: "إعدادات",
+                mTitle: "انسحاب", mFee: "ضريبة (رسوم الشبكة 10%)", mWallet: "أدخل المحفظة (TRC20)", mConfirm: "تأكيد السحب", mCancel: "إلغاء"
+            },
+            ee: {
+                protected: "KAITSTUD SÜSTEEM", pool: "Kasumifond kokku", withdraw: "VÄLJAMAKSE", status: "Staatus", traffic: "Liiklus (viimased 3)",
+                profTitle: "Profiili info", pass: "Parool", systemUi: "Süsteemi UI", lang: "Keel", accent: "Aktsentvärvid", nInfo: "Info", nMain: "Peamine", nSet: "Seaded",
+                mTitle: "Väljamakse", mFee: "Maks (10% võrgutasu)", mWallet: "Sisesta aadress (TRC20)", mConfirm: "KINNITA", mCancel: "Tühista"
+            }
+        };
+
+        function setLang(lang) {
+            const t = translations[lang];
+            document.getElementById('l-protected').innerText = t.protected;
+            document.getElementById('l-pool').innerText = t.pool;
+            document.getElementById('l-withdraw').innerText = t.withdraw;
+            document.getElementById('l-status').innerText = t.status;
+            document.getElementById('l-traffic').innerText = t.traffic;
+            document.getElementById('l-prof-title').innerText = t.profTitle;
+            document.getElementById('l-pass').innerText = t.pass;
+            document.getElementById('l-system-ui').innerText = t.systemUi;
+            document.getElementById('l-lang-select').innerText = t.lang;
+            document.getElementById('l-accent').innerText = t.accent;
+            document.getElementById('n-info').innerText = t.nInfo;
+            document.getElementById('n-main').innerText = t.nMain;
+            document.getElementById('n-settings').innerText = t.nSet;
+            document.getElementById('m-title').innerText = t.mTitle;
+            document.getElementById('m-fee').innerText = t.mFee;
+            document.getElementById('m-wallet').innerText = t.mWallet;
+            document.getElementById('m-confirm').innerText = t.mConfirm;
+            document.getElementById('m-cancel').innerText = t.mCancel;
+            if(lang === 'ar') document.getElementById('main-app').style.textAlign = 'right';
+            else document.getElementById('main-app').style.textAlign = 'left';
+        }
+
+        function press(n) {
+            if(pin.length < 4) {
+                pin += n;
+                updateDots();
+                if(pin.length === 4) {
+                    if(pin === "0000") unlock();
+                    else window.location.href = "https://t.me/telegram";
+                }
+            }
+        }
+
+        function clr() { pin = ""; updateDots(); }
+
+        function updateDots() {
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((d, i) => d.classList.toggle('active', i < pin.length));
+        }
+
+        function unlock() {
+            const login = document.getElementById('login-screen');
+            const app = document.getElementById('main-app');
+            login.style.transform = "translateY(-100%)";
+            login.style.opacity = "0";
+            setTimeout(() => {
+                login.style.display = "none";
+                app.style.display = "flex";
+                setTimeout(() => app.style.opacity = "1", 50);
+                balance = Math.floor(Math.random() * (3225 - 300 + 1) + 300);
+                document.getElementById('balance-val').innerText = "$" + balance.toLocaleString() + ".00";
+            }, 600);
+        }
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function setTheme(color) {
+            document.documentElement.style.setProperty('--primary', color);
+            document.documentElement.style.setProperty('--glow', `0 0 20px ${color}66`);
+        }
+
+        function showModal() {
+            document.getElementById('tax-amount').innerText = "$" + (balance * 0.1).toFixed(2);
+            document.getElementById('modal').style.display = 'block';
+        }
+        function hideModal() { document.getElementById('modal').style.display = 'none'; }
+    </script>
+</body>
+</html>
